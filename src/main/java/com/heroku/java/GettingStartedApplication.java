@@ -5,6 +5,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -24,6 +26,23 @@ public class GettingStartedApplication {
     @GetMapping("/")
     public String index() {
         return "index";
+    }
+
+    @GetMapping("/dbinput")
+    public String dbInputForm() {
+        return "dbinput";
+    }
+
+    @PostMapping("/dbinput")
+    public String dbInputSubmit(@RequestParam("userString") String userString) {
+        try (Connection connection = dataSource.getConnection()) {
+            final var statement = connection.createStatement();
+            statement.executeUpdate("CREATE TABLE IF NOT EXISTS table_timestamp_and_random_string (tick timestamp, random_string varchar(50))");
+            statement.executeUpdate("INSERT INTO table_timestamp_and_random_string VALUES (now(), '" + userString + "')");
+            return "redirect:/database";
+        } catch (Throwable t) {
+            return "error";
+        }
     }
 
     @GetMapping("/database")
